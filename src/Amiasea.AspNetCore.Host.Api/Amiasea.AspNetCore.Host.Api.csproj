@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="WolverineFx" Version="6.67.1" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.67.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CapabilityProjects)' != '' And '$(Configuration)' == 'Debug'">
+    <ProjectReference Include="$(CapabilityProjects)" />
+  </ItemGroup>
+
+  <!-- Change to PackageReference if CapabilityPackages holds package IDs instead of .csproj paths -->
+  <ItemGroup Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
+    <PackageReference Include="$(CapabilityPackages)" />
+  </ItemGroup>
+
+</Project>
