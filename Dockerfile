@@ -3,7 +3,7 @@
 # ------------------------------------------------------------
 # Stage 1: Base source image (shared)
 # ------------------------------------------------------------
-FROM https://microsoft.com/dotnet/sdk:11.0-resolute AS source
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS source
 WORKDIR /workspace
 
 COPY src/Amiasea.AspNetCore.Host.Api/ ./src/Amiasea.AspNetCore.Host.Api/
@@ -37,7 +37,7 @@ RUN dotnet restore src/Amiasea.AspNetCore.Host.Api/Amiasea.AspNetCore.Host.Api.c
         -p:DebugSymbols=false \
     && find /app/publish -type f -name "*.pdb" -delete
 
-FROM https://microsoft.com/dotnet/aspnet:11.0-resolute AS release-runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS release-runtime
 WORKDIR /app
 
 COPY --from=release-build /app/publish .
