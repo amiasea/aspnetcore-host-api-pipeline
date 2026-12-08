@@ -18,9 +18,12 @@
     <ProjectReference Include="$(CapabilityProjects)" />
   </ItemGroup>
 
-  <!-- Change to PackageReference if CapabilityPackages holds package IDs instead of .csproj paths -->
-  <ItemGroup Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
-    <PackageReference Include="$(CapabilityPackages)" />
-  </ItemGroup>
+  <Target Name="InjectCapabilityPackages"
+          BeforeTargets="CollectPackageReferences"
+          Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <_RawCapabilityPkg Include="$(CapabilityPackages)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
