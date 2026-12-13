@@ -7,9 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
-    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.0" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageReference Include="WolverineFx" Version="6.67.1" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.67.1" />
   </ItemGroup>
