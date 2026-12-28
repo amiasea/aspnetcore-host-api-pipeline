@@ -26,6 +26,11 @@ else if (!string.IsNullOrWhiteSpace(endpoint) && Uri.TryCreate(endpoint, UriKind
 
 builder.Host.UseWolverine();
 
+// Capability modules contribute health checks through the same service
+// collection (e.g. database and messaging connectivity). The endpoint
+// below exposes them so orchestrators can probe real dependency health.
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 var schemaNames = app.Services
@@ -39,5 +44,7 @@ foreach (var schemaName in schemaNames)
 {
     app.MapGraphQL(schemaName: schemaName);
 }
+
+app.MapHealthChecks("/health");
 
 await app.RunWithGraphQLCommandsAsync(args);
