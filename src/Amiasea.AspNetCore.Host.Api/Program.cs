@@ -42,7 +42,7 @@ var schemaNames = app.Services
 
 foreach (var schemaName in schemaNames)
 {
-    app.MapGraphQL(schemaName: schemaName);
+    app.MapGraphQL(path: $"/graphql/{schemaName}", schemaName: schemaName);
 }
 
 app.MapHealthChecks("/health");
