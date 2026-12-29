@@ -2,7 +2,6 @@ using Azure.Identity;
 using HotChocolate.Execution.Configuration;
 using Microsoft.Extensions.Configuration.AzureAppConfiguration;
 using Microsoft.Extensions.Options;
-using Quartz;
 using Wolverine;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,12 +25,6 @@ else if (!string.IsNullOrWhiteSpace(endpoint) && Uri.TryCreate(endpoint, UriKind
 }
 
 builder.Host.UseWolverine();
-
-// Quartz scheduler hosted in this process, configured from the "Quartz"
-// configuration section (seeded into App Configuration by the AppHost).
-// Capabilities register their jobs and triggers through the same service collection.
-builder.AddQuartz();
-builder.AddQuartzHostedService();
 
 // Capability modules contribute health checks through the same service
 // collection (e.g. database and messaging connectivity). The endpoint
