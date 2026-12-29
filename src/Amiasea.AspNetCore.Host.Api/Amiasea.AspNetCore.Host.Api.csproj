@@ -11,20 +11,20 @@
     <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.AzureAppConfiguration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.AzureAppConfiguration" Version="8.6.1" />
     <PackageReference Include="WolverineFx" Version="7.4.3" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(CapabilityProjects)' != '' And '$(Configuration)' == 'Debug'">
-    <ProjectReference Include="$(CapabilityProjects)" />
+    <ProjectReference Include="$([System.String]::Copy('$(CapabilityProjects)').Split(';'))" />
   </ItemGroup>
 
   <Target Name="InjectCapabilityPackages"
           BeforeTargets="CollectPackageReferences"
           Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
     <ItemGroup>
-      <_RawCapabilityPkg Include="$(CapabilityPackages)" />
+      <_RawCapabilityPkg Include="$([System.String]::Copy('$(CapabilityPackages)').Split(';'))" />
       <PackageReference Include="$([System.String]::Copy('%(_RawCapabilityPkg.Identity)').Split('=').GetValue(0))" Version="$([System.String]::Copy('%(_RawCapabilityPkg.Identity)').Split('=').GetValue(1))" />
     </ItemGroup>
   </Target>
