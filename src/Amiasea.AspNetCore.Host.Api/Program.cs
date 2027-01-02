@@ -7,6 +7,10 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Wolverine;
 
 var builder = WebApplication.CreateBuilder(args);
+LoadResourceSettings(builder.Configuration);
+
+var startupTimeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Api:StartupTimeoutSeconds", 120));
+var startupRetryInterval = TimeSpan.FromSeconds(builder.Configuration.GetValue("Api:StartupRetryIntervalSeconds", 2));
 
 var connectionString = builder.Configuration["AppConfiguration:ConnectionString"];
 var endpoint = builder.Configuration["AppConfiguration:Endpoint"];
@@ -36,7 +40,7 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-await WaitForHealthyAsync(app.Services, app.Configuration, CancellationToken.None);
+await WaitForHealthyAsync(app.Services, startupTimeout, startupRetryInterval, CancellationToken.None);
 
 var schemaNames = app.Services
     .GetServices<IConfigureOptions<RequestExecutorSetup>>()
@@ -54,20 +58,33 @@ app.MapHealthChecks("/health");
 
 await app.RunWithGraphQLCommandsAsync(args);
 
+static void LoadResourceSettings(ConfigurationManager configuration)
+{
+    var settingsPath = configuration["Amiasea:ResourceSettingsPath"];
+    if (string.IsNullOrWhiteSpace(settingsPath))
+    {
+        return;
+    }
+
+    configuration.AddJsonFile(settingsPath, optional: false, reloadOnChange: false);
+    configuration.AddEnvironmentVariables();
+}
+
 static async Task WaitForHealthyAsync(
     IServiceProvider services,
-    IConfiguration configuration,
+    TimeSpan timeout,
+    TimeSpan interval,
     CancellationToken cancellationToken)
 {
-    var timeout = TimeSpan.FromSeconds(
-        configuration.GetValue("Health:StartupTimeoutSeconds", 120));
-    var interval = TimeSpan.FromSeconds(
-        configuration.GetValue("Health:StartupRetryIntervalSeconds", 2));
+    if (timeout <= TimeSpan.Zero || interval <= TimeSpan.Zero)
+    {
+        throw new InvalidOperationException("API startup timeout and retry interval must be greater than zero.");
+    }
 
     var healthCheckService = services.GetRequiredService<HealthCheckService>();
-    var deadline = DateTime.UtcNow + timeout;
+    var startedAt = System.Diagnostics.Stopwatch.GetTimestamp();
 
-    while (DateTime.UtcNow < deadline)
+    while (System.Diagnostics.Stopwatch.GetElapsedTime(startedAt) < timeout)
     {
         var report = await healthCheckService.CheckHealthAsync(cancellationToken);
         if (report.Status == HealthStatus.Healthy)
@@ -75,7 +92,11 @@ static async Task WaitForHealthyAsync(
             return;
         }
 
-        await Task.Delay(interval, cancellationToken);
+        var remaining = timeout - System.Diagnostics.Stopwatch.GetElapsedTime(startedAt);
+        if (remaining > TimeSpan.Zero)
+        {
+            await Task.Delay(interval < remaining ? interval : remaining, cancellationToken);
+        }
     }
 
     var finalReport = await healthCheckService.CheckHealthAsync(cancellationToken);
